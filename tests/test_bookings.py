@@ -18,6 +18,18 @@ def test_booking_saved(client, alice, event):
     assert Booking.query.count() == 1
 
 
+def test_organiser_event_page_escapes_booking_note(client, alice, bob, event):
+    note = "<script>alert(1)</script>"
+    login(client, "bob")
+    client.post(f"/events/{event.id}/book", data={"party_size": "1", "note": note})
+
+    login(client, "alice")
+    response = client.get(f"/events/{event.id}")
+
+    assert note.encode() not in response.data
+    assert b"&lt;script&gt;alert(1)&lt;/script&gt;" in response.data
+
+
 def test_my_bookings_page_loads(client, alice):
     login(client, "alice")
     assert client.get("/bookings").status_code == 200
