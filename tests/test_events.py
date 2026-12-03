@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from app.extensions import db
 from app.models import Event, utcnow
+from conftest import login
 
 
 def test_index_lists_upcoming_events(client, event):
@@ -26,3 +27,9 @@ def test_index_hides_past_events(client, alice):
 def test_event_page_shows_details(client, event):
     response = client.get(f"/events/{event.id}")
     assert b"Room 1" in response.data
+
+def test_places_left_counts_places_not_bookings(client, alice, bob, event):
+    login(client, "bob")
+    client.post(f"/events/{event.id}/book", data={"party_size": "4"})
+    response = client.get(f"/events/{event.id}")
+    assert b"Places left: 1 of 5" in response.data
