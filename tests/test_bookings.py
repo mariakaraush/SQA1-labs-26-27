@@ -1,9 +1,10 @@
 # Tests generated with an AI coding assistant.
 from datetime import timedelta
 
+from conftest import login
+
 from app.extensions import db
 from app.models import Booking, utcnow
-from conftest import login
 
 
 def test_book_event(client, alice, event):
@@ -46,7 +47,7 @@ def test_cancel_booking(client, alice, event):
 def test_more_than_1_booking_per_user(client, alice, event):
     login(client, "alice")
     client.post(f"/events/{event.id}/book", data={"party_size": "1"})
-    response = client.post(f"/events/{event.id}/book", data={"party_size": "1"}) 
+    response = client.post(f"/events/{event.id}/book", data={"party_size": "1"})
     assert "You have already booked this event." in response.get_data(as_text=True)
     assert Booking.query.count() == 1
 
@@ -58,5 +59,3 @@ def test_cannot_book_started_event(client, alice, event):
 
     client.post(f"/events/{event.id}/book", data={"party_size": "1"})
     assert Booking.query.count() == 0
-
-    
