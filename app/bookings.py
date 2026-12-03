@@ -2,12 +2,13 @@
 
 Draft generated with an AI coding assistant.
 """
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .auth import login_required
+from .booking_rules import booking_error
 from .extensions import db
 from .models import Booking, Event, utcnow
-from .booking_rules import booking_error
 
 bp = Blueprint("bookings", __name__)
 
@@ -22,8 +23,7 @@ def book(event_id):
     if party_size is None:
         error = "Please enter a number of places."
     else:
-        error = booking_error(event.capacity,
-                              [b.party_size for b in event.bookings], party_size)
+        error = booking_error(event.capacity, [b.party_size for b in event.bookings], party_size)
     if error:
         flash(error)
         return redirect(url_for("events.view", event_id=event_id))
@@ -32,10 +32,10 @@ def book(event_id):
     if event.starts_at < utcnow():
         flash("Sorry, this event has already started.")
         return redirect(url_for("events.view", event_id=event_id))
-    
+
     if Booking.query.filter_by(event_id=event_id, user_id=g.user.id).first():
-            flash("You have already booked this event.")
-            return "You have already booked this event.", 400
+        flash("You have already booked this event.")
+        return "You have already booked this event.", 400
 
     booking = Booking(event=event, user=g.user, party_size=party_size, note=note)
     db.session.add(booking)
@@ -44,13 +44,13 @@ def book(event_id):
     return redirect(url_for("bookings.mine"))
 
 
-
 @bp.route("/bookings")
 @login_required
 def mine():
     q = request.args.get("q", "")
     bookings = db.session.scalars(
-        db.select(Booking).join(Event)
+        db.select(Booking)
+        .join(Event)
         .where(Booking.user_id == g.user.id)
         .where(Event.title.contains(q, autoescape=True))
     ).all()
