@@ -1,8 +1,9 @@
 from datetime import timedelta
 
+from conftest import login
+
 from app.extensions import db
 from app.models import Event, utcnow
-from conftest import login
 
 
 def test_index_lists_upcoming_events(client, event):
