@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from mutants.app.booking_rules import places_remaining
+
 from .extensions import db
 
 
@@ -34,6 +36,10 @@ class Event(db.Model):
     organiser_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     organiser = db.relationship("User")
     bookings = db.relationship("Booking", back_populates="event", cascade="all, delete-orphan")
+    @property
+    def places_left(self):
+        from .booking_rules import places_remaining
+        return places_remaining(self.capacity, [b.party_size for b in self.bookings])
 
 
 class Booking(db.Model):
